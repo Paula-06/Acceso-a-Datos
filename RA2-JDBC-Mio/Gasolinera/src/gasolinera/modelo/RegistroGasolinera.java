@@ -9,7 +9,7 @@ import java.util.Date;
  * Los formatos de texto (CSV/JSON y salida por consola) son idénticos a los de las
  * antiguas clases Cliente y Pago.
  */
-public class RegistroGasolinera implements Comparable<RegistroGasolinera> {
+public class Registrogasolinera implements Comparable<Registrogasolinera> {
 
     /** Tipos de combustible admitidos (antes en Combustible.java). */
     public enum Combustible {
@@ -29,7 +29,7 @@ public class RegistroGasolinera implements Comparable<RegistroGasolinera> {
     private final Combustible combustible; // solo pagos
     private final boolean esPago;          // distingue el tipo de registro
 
-    private RegistroGasolinera(int id, String nombre, String telefono, String matricula,
+    private Registrogasolinera(int id, String nombre, String telefono, String matricula,
                                Date fecha, double importe, double litros,
                                Combustible combustible, boolean esPago) {
         this.id = id;
@@ -44,14 +44,14 @@ public class RegistroGasolinera implements Comparable<RegistroGasolinera> {
     }
 
     /** Alta de cliente: equivalente al antiguo constructor de Cliente. */
-    public static RegistroGasolinera nuevoCliente(int id, String nombre, String telefono, String matricula) {
-        return new RegistroGasolinera(id, nombre, telefono, matricula, null, 0, 0, null, false);
+    public static Registrogasolinera nuevoCliente(int id, String nombre, String telefono, String matricula) {
+        return new Registrogasolinera(id, nombre, telefono, matricula, null, 0, 0, null, false);
     }
 
     /** Pago de repostaje: equivalente al antiguo constructor de Pago. */
-    public static RegistroGasolinera nuevoPago(int id, String cliente, Date fecha,
+    public static Registrogasolinera nuevoPago(int id, String cliente, Date fecha,
                                                double importe, double litros, Combustible combustible) {
-        return new RegistroGasolinera(id, cliente, null, null, fecha, importe, litros, combustible, true);
+        return new Registrogasolinera(id, cliente, null, null, fecha, importe, litros, combustible, true);
     }
 
     // Getters
@@ -144,7 +144,7 @@ public class RegistroGasolinera implements Comparable<RegistroGasolinera> {
 
     /** Misma comparación que el antiguo Cliente: nombre (sin distinción de case) y id. */
     @Override
-    public int compareTo(RegistroGasolinera otro) {
+    public int compareTo(Registrogasolinera otro) {
         int comparacionNombre = this.nombre.compareToIgnoreCase(otro.nombre);
         if (comparacionNombre != 0) {
             return comparacionNombre;

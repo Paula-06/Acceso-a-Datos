@@ -13,7 +13,7 @@ public class CreacionBD {
                 String url = "jdbc:sqlite:" + archivo.toAbsolutePath();
 
                 String clientes = """
-            CREATE TABLE IF NOT EXISTS clientes (
+            CREATE TABLE IF NOT EXISTS Cliente (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 nombre TEXT NOT NULL,
                 telefono TEXT,
@@ -21,9 +21,9 @@ public class CreacionBD {
             )""";
 
                 String pagos = """
-            CREATE TABLE IF NOT EXISTS pagos (
+            CREATE TABLE IF NOT EXISTS Pago (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                id_cliente INTEGER NOT NULL REFERENCES clientes(id),
+                id_cliente INTEGER NOT NULL REFERENCES Cliente(id),
                 fecha TEXT NOT NULL,
                 importe REAL NOT NULL,
                 litros REAL NOT NULL,

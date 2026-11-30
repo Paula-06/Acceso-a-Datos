@@ -1,25 +1,25 @@
 package gasolinera.app;
 
-import gasolinera.migracion.MigrarCsvtoJson;
-import gasolinera.negocio.GestorGasolinera;
-import gasolinera.persistencia.RepoJson;
-import gasolinera.persistencia.RepositorioCsv;
-import gasolinera.persistencia.RepositorioGasolinera;
+import gasolinera.migracion.Migrarcsvtojson;
+import gasolinera.negocio.Gestorgasolinera;
+import gasolinera.persistencia.Repojson;
+import gasolinera.persistencia.Repositoriocsv;
+import gasolinera.persistencia.Repositoriogasolinera;
 import gasolinera.ui.Menu;
 
 public class Main {
     public static void main(String[] args) {
-        RepoJson repoJson = new RepoJson();
-        RepositorioCsv repoCsv = new RepositorioCsv();
+        Repojson repoJson = new Repojson();
+        Repositoriocsv repoCsv = new Repositoriocsv();
 
         // Migración al principio, usando las clases unificadas
-        MigrarCsvtoJson migrador = new MigrarCsvtoJson(repoCsv, repoJson);
+        Migrarcsvtojson migrador = new Migrarcsvtojson(repoCsv, repoJson);
         migrador.migracion();
 
         // Para trabajar con CSV en lugar de JSON bastaría con:
-        // RepositorioGasolinera almacen = repoCsv;
-        RepositorioGasolinera almacen = repoJson;
-        GestorGasolinera gestor = new GestorGasolinera(almacen);
+        // Repositoriogasolinera almacen = repoCsv;
+        Repositoriogasolinera almacen = repoJson;
+        Gestorgasolinera gestor = new Gestorgasolinera(almacen);
         Menu menu = new Menu(gestor);
 
         // Arrancar la aplicación

@@ -1,6 +1,6 @@
 package gasolinera.persistencia;
 
-import gasolinera.modelo.RegistroGasolinera;
+import gasolinera.modelo.Registrogasolinera;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -22,7 +22,7 @@ import java.util.List;
  * La lectura nunca modifica el fichero: si una línea está malformada se informa
  * y se ignora esa línea, sin sobrescribir los datos ya existentes.
  */
-public class RepoJson implements RepositorioGasolinera {
+public class Repojson implements Repositoriogasolinera {
 
     static final String FICHERO_CLIENTES = "clientes.json";
     static final String FICHERO_PAGOS = "pagos.json";
@@ -31,8 +31,8 @@ public class RepoJson implements RepositorioGasolinera {
     private final Path rutaPagos = Path.of(FICHERO_PAGOS);
 
     @Override
-    public List<RegistroGasolinera> cargarClientes() {
-        List<RegistroGasolinera> clientes = new ArrayList<>();
+    public List<Registrogasolinera> cargarClientes() {
+        List<Registrogasolinera> clientes = new ArrayList<>();
         if (!Files.exists(rutaClientes)) {
             return clientes;
         }
@@ -55,7 +55,7 @@ public class RepoJson implements RepositorioGasolinera {
                     // La última línea del registro termina en '}': se quita antes de guardar
                     // la matrícula (el formato de escritura se mantiene igual).
                     String matricula = datos[3].split(":")[1].replace("}", "").trim();
-                    clientes.add(RegistroGasolinera.nuevoCliente(id, nombre, telefono, matricula));
+                    clientes.add(Registrogasolinera.nuevoCliente(id, nombre, telefono, matricula));
                 } catch (IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
                     System.out.println("Error: datos JSON malformados en " + FICHERO_CLIENTES +
                             ", línea " + numeroLinea + ". No se ha modificado el fichero.");
@@ -68,8 +68,8 @@ public class RepoJson implements RepositorioGasolinera {
     }
 
     @Override
-    public List<RegistroGasolinera> cargarPagos() {
-        List<RegistroGasolinera> pagos = new ArrayList<>();
+    public List<Registrogasolinera> cargarPagos() {
+        List<Registrogasolinera> pagos = new ArrayList<>();
         if (!Files.exists(rutaPagos)) {
             return pagos;
         }
@@ -94,9 +94,9 @@ public class RepoJson implements RepositorioGasolinera {
                     double litros = Double.parseDouble(datos[4].split(":")[1].trim());
                     String combustibleTexto = datos[5].split(":")[1]
                             .replace("}", "").replace("\"", "").trim();
-                    RegistroGasolinera.Combustible combustible =
-                            RegistroGasolinera.Combustible.valueOf(combustibleTexto);
-                    pagos.add(RegistroGasolinera.nuevoPago(id, cliente, fecha, importe, litros, combustible));
+                    Registrogasolinera.Combustible combustible =
+                            Registrogasolinera.Combustible.valueOf(combustibleTexto);
+                    pagos.add(Registrogasolinera.nuevoPago(id, cliente, fecha, importe, litros, combustible));
                 } catch (ParseException | IllegalArgumentException | ArrayIndexOutOfBoundsException e) {
                     System.out.println("Error: datos JSON malformados en " + FICHERO_PAGOS +
                             ", línea " + numeroLinea + ". No se ha modificado el fichero.");
@@ -110,7 +110,7 @@ public class RepoJson implements RepositorioGasolinera {
 
     /** Escritura de clientes conservada de la versión anterior. */
     @Override
-    public void guardarCliente(RegistroGasolinera cliente) {
+    public void guardarCliente(Registrogasolinera cliente) {
         try (BufferedWriter escritor = Files.newBufferedWriter(rutaClientes, StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
             escritor.write(cliente.toJson());
@@ -122,7 +122,7 @@ public class RepoJson implements RepositorioGasolinera {
 
     /** Escritura de pagos conservada de la versión anterior. */
     @Override
-    public void guardarPago(RegistroGasolinera pago) {
+    public void guardarPago(Registrogasolinera pago) {
         try (BufferedWriter escritor = Files.newBufferedWriter(rutaPagos, StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
             escritor.write(pago.toJson());
@@ -135,7 +135,7 @@ public class RepoJson implements RepositorioGasolinera {
     @Override
     public int obtenerSiguienteIdCliente() {
         int maximo = 0;
-        for (RegistroGasolinera c : cargarClientes()) {
+        for (Registrogasolinera c : cargarClientes()) {
             if (c.getId() > maximo) {
                 maximo = c.getId();
             }
@@ -145,7 +145,7 @@ public class RepoJson implements RepositorioGasolinera {
 
     @Override
     public boolean existeMatricula(String matricula) {
-        for (RegistroGasolinera c : cargarClientes()) {
+        for (Registrogasolinera c : cargarClientes()) {
             if (c.getMatricula().equalsIgnoreCase(matricula)) {
                 return true;
             }
@@ -154,8 +154,8 @@ public class RepoJson implements RepositorioGasolinera {
     }
 
     @Override
-    public RegistroGasolinera buscarClientePorId(int id) {
-        for (RegistroGasolinera cliente : cargarClientes()) {
+    public Registrogasolinera buscarClientePorId(int id) {
+        for (Registrogasolinera cliente : cargarClientes()) {
             if (cliente.getId() == id) {
                 return cliente;
             }
@@ -164,17 +164,17 @@ public class RepoJson implements RepositorioGasolinera {
     }
 
     @Override
-    public List<RegistroGasolinera> getClientesOrdenados() {
+    public List<Registrogasolinera> getClientesOrdenados() {
         return cargarClientes().stream()
-                .sorted(Comparator.comparing(RegistroGasolinera::getNombre, String.CASE_INSENSITIVE_ORDER)
-                        .thenComparing(RegistroGasolinera::getId))
+                .sorted(Comparator.comparing(Registrogasolinera::getNombre, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(Registrogasolinera::getId))
                 .toList();
     }
 
     @Override
     public int obtenerSiguienteIdPago() {
         int max = 0;
-        for (RegistroGasolinera p : cargarPagos()) {
+        for (Registrogasolinera p : cargarPagos()) {
             if (p.getId() > max) {
                 max = p.getId();
             }
@@ -204,8 +204,8 @@ public class RepoJson implements RepositorioGasolinera {
      * resultados parciales.
      */
     @Override
-    public void guardarConjunto(List<RegistroGasolinera> clientes,
-                                List<RegistroGasolinera> pagos) throws IOException {
+    public void guardarConjunto(List<Registrogasolinera> clientes,
+                                List<Registrogasolinera> pagos) throws IOException {
         if (Files.exists(rutaClientes) || Files.exists(rutaPagos)) {
             throw new IOException("Los ficheros de destino ya existen.");
         }
@@ -238,9 +238,9 @@ public class RepoJson implements RepositorioGasolinera {
     }
 
     /** Escribe todos los registros con el formato JSON del modelo unificado. */
-    private void escribir(Path ruta, List<RegistroGasolinera> registros) throws IOException {
+    private void escribir(Path ruta, List<Registrogasolinera> registros) throws IOException {
         try (BufferedWriter escritor = Files.newBufferedWriter(ruta, StandardCharsets.UTF_8)) {
-            for (RegistroGasolinera registro : registros) {
+            for (Registrogasolinera registro : registros) {
                 escritor.write(registro.toJson());
                 escritor.newLine();
             }

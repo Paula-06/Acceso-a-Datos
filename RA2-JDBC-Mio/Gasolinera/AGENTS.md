@@ -66,7 +66,7 @@
    nuevo de persistencia cuando se implemente.
 4. No cambiar mensajes, formatos CSV/JSON ni validaciones de la aplicación de
    consola original sin una petición explícita. Los pagos de repostaje de
-   `RegistroGasolinera` y los cobros de tienda `dominio.venta.Pago` son cosas
+   `Registrogasolinera` y los cobros de tienda `dominio.venta.Pago` son cosas
    distintas: no fusionarlos ni reinterpretar registros antiguos.
 5. Mantener el redondeo monetario centralizado en `dominio.comunes.Dinero`
    (2 decimales, `HALF_UP`) y las reglas de cantidad en
@@ -75,7 +75,7 @@
    referencias de negocio con `UNIQUE`. Usar InnoDB. No desactivar FKs.
 7. El historial de precios lo genera el trigger de `sql/02_triggers.sql`.
    Ningún código Java debe insertar, editar ni borrar filas de
-   `historial_precio`.
+   `HISTORIAL_PRECIO`.
 
 ## Comandos útiles
 

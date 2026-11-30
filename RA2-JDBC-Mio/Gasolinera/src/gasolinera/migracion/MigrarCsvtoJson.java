@@ -1,7 +1,7 @@
 package gasolinera.migracion;
 
-import gasolinera.modelo.RegistroGasolinera;
-import gasolinera.persistencia.RepositorioGasolinera;
+import gasolinera.modelo.Registrogasolinera;
+import gasolinera.persistencia.Repositoriogasolinera;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -14,16 +14,16 @@ import java.util.Scanner;
  * interfaz común: no modifica los CSV, rechaza un destino ya existente, valida
  * todos los datos antes de escribir y no deja resultados parciales.
  */
-public class MigrarCsvtoJson {
+public class Migrarcsvtojson {
 
-    private final RepositorioGasolinera origenCsv;
-    private final RepositorioGasolinera destinoJson;
+    private final Repositoriogasolinera origenCsv;
+    private final Repositoriogasolinera destinoJson;
     private final Scanner sc = new Scanner(System.in);
 
     private int clientesMigrados = 0;
     private int pagosMigrados = 0;
 
-    public MigrarCsvtoJson(RepositorioGasolinera origenCsv, RepositorioGasolinera destinoJson) {
+    public Migrarcsvtojson(Repositoriogasolinera origenCsv, Repositoriogasolinera destinoJson) {
         this.origenCsv = origenCsv;
         this.destinoJson = destinoJson;
     }
@@ -44,8 +44,8 @@ public class MigrarCsvtoJson {
         if (input.equalsIgnoreCase("y") || input.isEmpty()) {
             try {
                 // 1) Leer y validar TODO antes de crear o escribir ningún fichero.
-                List<RegistroGasolinera> clientes = origenCsv.cargarClientes();
-                List<RegistroGasolinera> pagos = origenCsv.cargarPagos();
+                List<Registrogasolinera> clientes = origenCsv.cargarClientes();
+                List<Registrogasolinera> pagos = origenCsv.cargarPagos();
                 if (!datosValidos(clientes, pagos)) {
                     System.out.println("Error: hay datos inválidos en los CSV. No se ha realizado la migración.");
                     imprimirContadores();
@@ -75,14 +75,14 @@ public class MigrarCsvtoJson {
     }
 
     /** Validación de los registros leídos; cualquier fallo cancela la migración. */
-    private boolean datosValidos(List<RegistroGasolinera> clientes, List<RegistroGasolinera> pagos) {
-        for (RegistroGasolinera c : clientes) {
+    private boolean datosValidos(List<Registrogasolinera> clientes, List<Registrogasolinera> pagos) {
+        for (Registrogasolinera c : clientes) {
             if (c.getId() <= 0 || esBlanco(c.getNombre())
                     || esBlanco(c.getTelefono()) || esBlanco(c.getMatricula())) {
                 return false;
             }
         }
-        for (RegistroGasolinera p : pagos) {
+        for (Registrogasolinera p : pagos) {
             if (p.getId() <= 0 || esBlanco(p.getNombre()) || p.getFecha() == null
                     || p.getImporte() <= 0 || p.getLitros() <= 0 || p.getCombustible() == null) {
                 return false;

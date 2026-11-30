@@ -1,6 +1,6 @@
 package gasolinera.ui;
 
-import gasolinera.negocio.GestorGasolinera;
+import gasolinera.negocio.Gestorgasolinera;
 
 import java.util.Scanner;
 
@@ -9,9 +9,9 @@ public class Menu {
     private final Scanner sc = new Scanner(System.in);
 
     // Un único gestor para clientes y pagos
-    private final GestorGasolinera gestor;
+    private final Gestorgasolinera gestor;
 
-    public Menu(GestorGasolinera gestor) {
+    public Menu(Gestorgasolinera gestor) {
         this.gestor = gestor;
     }
 

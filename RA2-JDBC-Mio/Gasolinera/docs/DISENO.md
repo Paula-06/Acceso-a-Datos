@@ -21,11 +21,11 @@ generadas).
 
 | Tabla | Finalidad | Columnas (tipo; Obl/Opc; default) | Claves / restricciones | Referencias |
 |---|---|---|---|---|
-| `ficha_facturacion` | Configuración de emisión de tickets de **una** estación. No son datos fiscales de la empresa. | `id` INT; `codigo_configuracion` VARCHAR(20) O; `serie_tickets` VARCHAR(10) O; `siguiente_numero` INT O (=1); `texto_pie` VARCHAR(200) Op | PK `id`; `UNIQUE(codigo_configuracion)` (soporte identifica la ficha); `CHECK(siguiente_numero>0)` | La referencia a estación está en `estacion.ficha_id` |
-| `estacion` | Datos de la gasolinera: código interno, nombre, dirección, teléfono, apertura. | `id` INT; `codigo_interno` VARCHAR(20) O; `nombre` VARCHAR(100) O; `direccion` VARCHAR(200) Op; `telefono` VARCHAR(20) Op; `fecha_apertura` DATE O; `ficha_id` INT O | PK `id`; `UNIQUE(codigo_interno)`; `UNIQUE(ficha_id)` → una ficha no se comparte | `ficha_id` → `ficha_facturacion(id)` `RESTRICT` |
-| `surtidor` | Equipo de una estación. | `id` INT; `codigo_equipo` VARCHAR(20) O; `numero_visible` INT O; `tipo_combustible` ENUM O; `estado` ENUM O (='OPERATIVO'); `estacion_id` INT O | PK `id`; `UNIQUE(codigo_equipo)` (toda la empresa); `UNIQUE(estacion_id, numero_visible)` (repetible en otra estación); `CHECK(numero_visible>0)` | `estacion_id` → `estacion(id)` `RESTRICT` |
+| `FICHA_FACTURACION` | Configuración de emisión de tickets de **una** estación. No son datos fiscales de la empresa. | `id` INT; `codigo_configuracion` VARCHAR(20) O; `serie_tickets` VARCHAR(10) O; `siguiente_numero` INT O (=1); `texto_pie` VARCHAR(200) Op | PK `id`; `UNIQUE(codigo_configuracion)` (soporte identifica la ficha); `CHECK(siguiente_numero>0)` | La referencia a estación está en `ESTACION.ficha_id` |
+| `ESTACION` | Datos de la gasolinera: código interno, nombre, dirección, teléfono, apertura. | `id` INT; `codigo_interno` VARCHAR(20) O; `nombre` VARCHAR(100) O; `direccion` VARCHAR(200) Op; `telefono` VARCHAR(20) Op; `fecha_apertura` DATE O; `ficha_id` INT O | PK `id`; `UNIQUE(codigo_interno)`; `UNIQUE(ficha_id)` → una ficha no se comparte | `ficha_id` → `FICHA_FACTURACION(id)` `RESTRICT` |
+| `SURTIDOR` | Equipo de una estación. | `id` INT; `codigo_equipo` VARCHAR(20) O; `numero_visible` INT O; `tipo_combustible` ENUM O; `estado` ENUM O (='OPERATIVO'); `estacion_id` INT O | PK `id`; `UNIQUE(codigo_equipo)` (toda la empresa); `UNIQUE(estacion_id, numero_visible)` (repetible en otra estación); `CHECK(numero_visible>0)` | `estacion_id` → `ESTACION(id)` `RESTRICT` |
 
-**Alta conjunta estación + ficha.** La FK obligatoria y única está en `estacion`,
+**Alta conjunta estación + ficha.** La FK obligatoria y única está en `ESTACION`,
 así que MySQL impide una estación sin ficha y una ficha compartida. MySQL no
 tiene claves foráneas diferidas: una ficha aislada podría insertarse sola. La
 fase JDBC lo resolverá insertando ficha y estación **en una sola transacción** y
@@ -37,13 +37,13 @@ dirección de la FK antes que un bucle de referencias impossible de cargar.
 
 | Tabla | Finalidad | Columnas | Claves / restricciones | Referencias |
 |---|---|---|---|---|
-| `empleado` | Identidad estable del personal (número interno, DNI, nombre, contacto, incorporación, estación actual, supervisor actual). | `id`; `numero_interno` VARCHAR(20) O; `documento_identidad` VARCHAR(30) O; `nombre` VARCHAR(100) O; `telefono` VARCHAR(20) Op; `email` VARCHAR(150) Op; `fecha_incorporacion` DATE O; `estacion_id` INT O; `supervisor_id` INT Op | PK; `UNIQUE(numero_interno)`; `UNIQUE(documento_identidad)`; `CHECK(telefono IS NOT NULL OR email IS NOT NULL)`; auto-supervisión controlada solo en Java (`Empleado.setSupervisor`) | `estacion_id` → `estacion` `RESTRICT`; `supervisor_id` → `empleado` `ON DELETE SET NULL` |
-| `funcion` | Catálogo de tipos de función (4 filas; ampliable sin cambiar el código). | `id`; `codigo` VARCHAR(30) O; `descripcion` VARCHAR(100) O | PK; `UNIQUE(codigo)` | — |
-| `asignacion_funcion` | Periodo en que una persona ejerce una función con unas condiciones. Alta, baja y reincorporación = filas distintas. | `id`; `empleado_id` INT O; `funcion_id` INT O; `fecha_inicio` DATE O; `fecha_fin` DATE Op; `condiciones` VARCHAR(200) Op; `abierta` INT generada | PK; `CHECK(fecha_fin IS NULL OR fecha_fin>=fecha_inicio)`; `UNIQUE(empleado_id, funcion_id, abierta)` evita dos periodos abiertos de la misma función | `empleado_id` → `empleado` `RESTRICT`; `funcion_id` → `funcion` `RESTRICT` |
-| `funcion_cajero` | `limite_devoluciones` DECIMAL(10,2) O, `>0`. | `id`; `asignacion_id` INT O | PK; `UNIQUE(asignacion_id)`; CHECK | `asignacion_id` → `asignacion_funcion` `CASCADE` |
-| `funcion_expendedor` | `numero_acreditacion` VARCHAR(30) O, `caducidad` DATE O. | ídem | PK; `UNIQUE(asignacion_id)`; `UNIQUE(numero_acreditacion)` | ídem |
-| `funcion_responsable_tienda` | `presupuesto_compras` DECIMAL(10,2) O, `>0`. | ídem | PK; `UNIQUE(asignacion_id)`; CHECK | ídem |
-| `funcion_jefe_estacion` | `nivel_autorizacion` TINYINT O, entre 1 y 3. | ídem | PK; `UNIQUE(asignacion_id)`; CHECK | ídem |
+| `EMPLEADO` | Identidad estable del personal (número interno, DNI, nombre, contacto, incorporación, estación actual, supervisor actual). | `id`; `numero_interno` VARCHAR(20) O; `documento_identidad` VARCHAR(30) O; `nombre` VARCHAR(100) O; `telefono` VARCHAR(20) Op; `email` VARCHAR(150) Op; `fecha_incorporacion` DATE O; `estacion_id` INT O; `supervisor_id` INT Op | PK; `UNIQUE(numero_interno)`; `UNIQUE(documento_identidad)`; `CHECK(telefono IS NOT NULL OR email IS NOT NULL)`; auto-supervisión controlada solo en Java (`Empleado.setSupervisor`) | `estacion_id` → `ESTACION` `RESTRICT`; `supervisor_id` → `EMPLEADO` `ON DELETE SET NULL` |
+| `FUNCION` | Catálogo de tipos de función (4 filas; ampliable sin cambiar el código). | `id`; `codigo` VARCHAR(30) O; `descripcion` VARCHAR(100) O | PK; `UNIQUE(codigo)` | — |
+| `ASIGNACION_FUNCION` | Periodo en que una persona ejerce una función con unas condiciones. Alta, baja y reincorporación = filas distintas. | `id`; `empleado_id` INT O; `funcion_id` INT O; `fecha_inicio` DATE O; `fecha_fin` DATE Op; `condiciones` VARCHAR(200) Op; `abierta` INT generada | PK; `CHECK(fecha_fin IS NULL OR fecha_fin>=fecha_inicio)`; `UNIQUE(empleado_id, funcion_id, abierta)` evita dos periodos abiertos de la misma función | `empleado_id` → `EMPLEADO` `RESTRICT`; `funcion_id` → `FUNCION` `RESTRICT` |
+| `FUNCION_CAJERO` | `limite_devoluciones` DECIMAL(10,2) O, `>0`. | `id`; `asignacion_id` INT O | PK; `UNIQUE(asignacion_id)`; CHECK | `asignacion_id` → `ASIGNACION_FUNCION` `CASCADE` |
+| `FUNCION_EXPENDEDOR` | `numero_acreditacion` VARCHAR(30) O, `caducidad` DATE O. | ídem | PK; `UNIQUE(asignacion_id)`; `UNIQUE(numero_acreditacion)` | ídem |
+| `FUNCION_RESPONSABLE_TIENDA` | `presupuesto_compras` DECIMAL(10,2) O, `>0`. | ídem | PK; `UNIQUE(asignacion_id)`; CHECK | ídem |
+| `FUNCION_JEFE_ESTACION` | `nivel_autorizacion` TINYINT O, entre 1 y 3. | ídem | PK; `UNIQUE(asignacion_id)`; CHECK | ídem |
 
 Una persona puede tener simultáneas **funciones distintas** (Sara: expendedora,
 responsable y cajera en los datos), ninguna (Diego tras darse de baja en enero) o
@@ -61,10 +61,10 @@ de reforzar en la fase JDBC (ver §4).
 
 | Tabla | Finalidad | Columnas | Claves / restricciones | Referencias |
 |---|---|---|---|---|
-| `cliente` | Cliente registrado (las compras anónimas **no** crean fila). | `id`; `codigo` VARCHAR(20) O; `nombre` VARCHAR(100) O; `telefono` Op; `email` Op; `direccion` Op | PK; `UNIQUE(codigo)`; `CHECK(telefono IS NOT NULL OR email IS NOT NULL)` | — |
-| `tarjeta_fidelizacion` | Tarjeta emitida; puede estar en stock. | `id`; `numero` VARCHAR(20) O; `fecha_emision` DATE O; `cliente_id` Op; `fecha_asignacion` DATE Op | PK; `UNIQUE(numero)`; `UNIQUE(cliente_id)` (una tarjeta por cliente); `CHECK` pareja cliente↔fecha | `cliente_id` → `cliente` `ON DELETE RESTRICT ON UPDATE RESTRICT` |
-| `campana` | Campaña promocional; solo se gestiona la inscripción. | `id`; `codigo` O; `nombre` O; `descripcion` Op; `fecha_inicio` DATE O; `fecha_fin` DATE O | PK; `UNIQUE(codigo)`; `CHECK(fecha_fin>=fecha_inicio)` | — |
-| `inscripcion` | Participación de un cliente en una campaña. | `id`; `campana_id` O; `cliente_id` O; `fecha` O | PK; `UNIQUE(campana_id, cliente_id)` | ambas `RESTRICT` |
+| `CLIENTE` | Cliente registrado (las compras anónimas **no** crean fila). | `id`; `codigo` VARCHAR(20) O; `nombre` VARCHAR(100) O; `telefono` Op; `email` Op; `direccion` Op | PK; `UNIQUE(codigo)`; `CHECK(telefono IS NOT NULL OR email IS NOT NULL)` | — |
+| `TARJETA_FIDELIZACION` | Tarjeta emitida; puede estar en stock. | `id`; `numero` VARCHAR(20) O; `fecha_emision` DATE O; `cliente_id` Op; `fecha_asignacion` DATE Op | PK; `UNIQUE(numero)`; `UNIQUE(cliente_id)` (una tarjeta por cliente); `CHECK` pareja cliente↔fecha | `cliente_id` → `CLIENTE` `ON DELETE RESTRICT ON UPDATE RESTRICT` |
+| `CAMPANA` | Campaña promocional; solo se gestiona la inscripción. | `id`; `codigo` O; `nombre` O; `descripcion` Op; `fecha_inicio` DATE O; `fecha_fin` DATE O | PK; `UNIQUE(codigo)`; `CHECK(fecha_fin>=fecha_inicio)` | — |
+| `INSCRIPCION` | Participación de un cliente en una campaña. | `id`; `campana_id` O; `cliente_id` O; `fecha` O | PK; `UNIQUE(campana_id, cliente_id)` | ambas `RESTRICT` |
 
 **Criterio documentado de contacto:** código y nombre son obligatorios; pueden
 faltar teléfono, email y dirección, pero se exige al menos teléfono o email para
@@ -82,10 +82,10 @@ actualizan en la aplicación).
 
 | Tabla | Finalidad | Columnas | Claves / restricciones | Referencias |
 |---|---|---|---|---|
-| `producto` | Catálogo. `modalidad` es estable; un producto retirado sigue identificable. | `id`; `referencia` VARCHAR(30) O; `descripcion` VARCHAR(150) O; `precio_venta` DECIMAL(10,2) O; `estado` ENUM O (='ACTIVO'); `modalidad` ENUM O; `formato_envase` Op; `precision_pesada` TINYINT Op | PK; `UNIQUE(referencia)`; `CHECK(precio_venta>0)`; `CHECK` coherencia modalidad↔formato/precisión (0..3) | — |
-| `historial_precio` | Entradas generadas **por MySQL** al cambiar el precio. | `id`; `producto_id` O; `precio_anterior` DECIMAL(10,2) O; `precio_nuevo` O; `fecha_cambio` DATETIME O (=`CURRENT_TIMESTAMP`) | PK; `CHECK(precio_anterior<>precio_nuevo)`; sin operaciones ordinarias de edición/borrado | `producto_id` → `producto` `RESTRICT` |
-| `proveedor` | Solo proveedores con acuerdo (no contactos en negociación). | `id`; `codigo_interno` O; `identificacion_fiscal` O; `razon_social` O; `telefono` Op; `email` Op; `direccion` Op | PK; `UNIQUE` en código y fiscal; `CHECK` al menos teléfono o email | — |
-| `suministro_proveedor` | Acuerdo proveedor↔producto: referencia del proveedor, precio de compra, plazo y vigencia. | `id`; `proveedor_id` O; `producto_id` O; `referencia_proveedor` VARCHAR(40) O; `precio_compra` DECIMAL(10,2) O; `plazo_entrega_dias` INT O (=0); `vigente` BOOLEAN O (=TRUE); `vigente_flag` generada | PK; `UNIQUE(proveedor_id, producto_id, vigente_flag)` → no duplicar el acuerdo **vigente**; CHECK precio>0 y plazo>=0 | ambas `RESTRICT` |
+| `PRODUCTO` | Catálogo. `modalidad` es estable; un producto retirado sigue identificable. | `id`; `referencia` VARCHAR(30) O; `descripcion` VARCHAR(150) O; `precio_venta` DECIMAL(10,2) O; `estado` ENUM O (='ACTIVO'); `modalidad` ENUM O; `formato_envase` Op; `precision_pesada` TINYINT Op | PK; `UNIQUE(referencia)`; `CHECK(precio_venta>0)`; `CHECK` coherencia modalidad↔formato/precisión (0..3) | — |
+| `HISTORIAL_PRECIO` | Entradas generadas **por MySQL** al cambiar el precio. | `id`; `producto_id` O; `precio_anterior` DECIMAL(10,2) O; `precio_nuevo` O; `fecha_cambio` DATETIME O (=`CURRENT_TIMESTAMP`) | PK; `CHECK(precio_anterior<>precio_nuevo)`; sin operaciones ordinarias de edición/borrado | `producto_id` → `PRODUCTO` `RESTRICT` |
+| `PROVEEDOR` | Solo proveedores con acuerdo (no contactos en negociación). | `id`; `codigo_interno` O; `identificacion_fiscal` O; `razon_social` O; `telefono` Op; `email` Op; `direccion` Op | PK; `UNIQUE` en código y fiscal; `CHECK` al menos teléfono o email | — |
+| `SUMINISTRO_PROVEEDOR` | Acuerdo proveedor↔producto: referencia del proveedor, precio de compra, plazo y vigencia. | `id`; `proveedor_id` O; `producto_id` O; `referencia_proveedor` VARCHAR(40) O; `precio_compra` DECIMAL(10,2) O; `plazo_entrega_dias` INT O (=0); `vigente` BOOLEAN O (=TRUE); `vigente_flag` generada | PK; `UNIQUE(proveedor_id, producto_id, vigente_flag)` → no duplicar el acuerdo **vigente**; CHECK precio>0 y plazo>=0 | ambas `RESTRICT` |
 
 No se guarda un historial completo de condiciones de suministro: basta con
 conservar los acuerdos antiguos marcados `vigente = FALSE`, lo que mantiene la
@@ -95,20 +95,20 @@ referencia de los productos retirados.
 
 | Tabla | Finalidad | Columnas | Claves / restricciones | Referencias |
 |---|---|---|---|---|
-| `venta` | Ticket de tienda en una estación, registrado por un empleado; cliente opcional. | `id`; `referencia_ticket` VARCHAR(30) O; `estacion_id` O; `empleado_id` O; `cliente_id` Op; `fecha_hora` DATETIME O; `estado` ENUM O (='PENDIENTE') | PK; `UNIQUE(referencia_ticket)` | las tres `RESTRICT` |
-| `linea_venta` | Línea de ticket con precio **realmente cobrado**; `importe` es generado. | `id`; `venta_id` O; `producto_id` O; `numero_orden` INT O; `cantidad` DECIMAL(12,3) O; `precio_unitario` DECIMAL(10,2) O; `importe` DECIMAL(12,2) GENERATED `ROUND(cantidad*precio_unitario,2)` | PK; `UNIQUE(venta_id, numero_orden)`; CHECK cantidad>0, precio>0, orden>0 | ambas `RESTRICT` |
-| `pago` | Cobro de tienda: importe, fecha/hora y medio. Uno o varios por venta. | `id`; `venta_id` O; `importe` DECIMAL(10,2) O; `fecha_hora` DATETIME O; `medio_pago` ENUM O; `referencia` VARCHAR(40) Op | PK; `CHECK(importe>0)` | `venta_id` → `venta` `RESTRICT` |
-| `devolucion` | Reintegro parcial de **una línea**; no modifica la línea original. | `id`; `linea_venta_id` O; `cantidad` DECIMAL(12,3) O; `motivo` VARCHAR(200) O; `fecha_hora` O; `empleado_id` O; `importe_reintegrado` DECIMAL(12,2) O; `apta_para_venta` BOOLEAN O (=FALSE) | PK; CHECK cantidad>0, importe>0 | línea y empleado `RESTRICT` |
+| `VENTA` | Ticket de tienda en una estación, registrado por un empleado; cliente opcional. | `id`; `referencia_ticket` VARCHAR(30) O; `estacion_id` O; `empleado_id` O; `cliente_id` Op; `fecha_hora` DATETIME O; `estado` ENUM O (='PENDIENTE') | PK; `UNIQUE(referencia_ticket)` | las tres `RESTRICT` |
+| `LINEA_VENTA` | Línea de ticket con precio **realmente cobrado**; `importe` es generado. | `id`; `venta_id` O; `producto_id` O; `numero_orden` INT O; `cantidad` DECIMAL(12,3) O; `precio_unitario` DECIMAL(10,2) O; `importe` DECIMAL(12,2) GENERATED `ROUND(cantidad*precio_unitario,2)` | PK; `UNIQUE(venta_id, numero_orden)`; CHECK cantidad>0, precio>0, orden>0 | ambas `RESTRICT` |
+| `PAGO` | Cobro de tienda: importe, fecha/hora y medio. Uno o varios por venta. | `id`; `venta_id` O; `importe` DECIMAL(10,2) O; `fecha_hora` DATETIME O; `medio_pago` ENUM O; `referencia` VARCHAR(40) Op | PK; `CHECK(importe>0)` | `venta_id` → `VENTA` `RESTRICT` |
+| `DEVOLUCION` | Reintegro parcial de **una línea**; no modifica la línea original. | `id`; `linea_venta_id` O; `cantidad` DECIMAL(12,3) O; `motivo` VARCHAR(200) O; `fecha_hora` O; `empleado_id` O; `importe_reintegrado` DECIMAL(12,2) O; `apta_para_venta` BOOLEAN O (=FALSE) | PK; CHECK cantidad>0, importe>0 | línea y empleado `RESTRICT` |
 
-La estación se guarda en `venta`, no se deduce del empleado: un cambio de
+La estación se guarda en `VENTA`, no se deduce del empleado: un cambio de
 adscripción posterior no altera tickets anteriores. El importe de la línea se
 calcula con el precio cobrado, nunca con el precio vigente del catálogo, de modo
 que el cambio de precio demostrado en `04_comprobaciones.sql` no altera tickets
 antiguos.
 
 **Convivencia con `Pagos` de la práctica anterior.** Los pagos de repostaje
-siguen en `pagos.csv` / `pagos.json` gestionados por `RegistroGasolinera`
-(cliente, fecha, importe, litros, combustible). La tabla `pago` es exclusiva de
+siguen en `pagos.csv` / `pagos.json` gestionados por `Registrogasolinera`
+(cliente, fecha, importe, litros, combustible). La tabla `PAGO` es exclusiva de
 cobros de tienda y su clase es `dominio.venta.Pago`. No se migran ni se
 reinterpretan registros antiguos en esta fase: sería una pérdida de información
 (litros/combustible). En una fase posterior se podría añadir un tipo de pago
@@ -118,7 +118,7 @@ común con columnas opcionales específicas, documentando la correspondencia.
 
 | Tabla | Finalidad | Columnas | Claves / restricciones | Referencias |
 |---|---|---|---|---|
-| `incidencia` | Incidencia de una estación con responsable **actual** opcional. | `id`; `referencia` VARCHAR(20) O; `estacion_id` O; `descripcion` VARCHAR(250) O; `fecha_apertura` DATETIME O; `estado` ENUM O (='ABIERTA'); `empleado_responsable_id` Op | PK; `UNIQUE(referencia)` | estación `RESTRICT`; responsable `ON DELETE SET NULL` |
+| `INCIDENCIA` | Incidencia de una estación con responsable **actual** opcional. | `id`; `referencia` VARCHAR(20) O; `estacion_id` O; `descripcion` VARCHAR(250) O; `fecha_apertura` DATETIME O; `estado` ENUM O (='ABIERTA'); `empleado_responsable_id` Op | PK; `UNIQUE(referencia)` | estación `RESTRICT`; responsable `ON DELETE SET NULL` |
 
 Responsable, supervisor y funciones son tres relaciones distintas con fines
 diferentes; no se identifican entre sí.
@@ -138,7 +138,7 @@ Tampoco se cuentan interfaces DAO, utilidades de conexión ni pruebas.
 | `dominio.estacion` | `Estacion`, `FichaFacturacion`, `Surtidor` | La ficha se enlaza en el constructor de la estación: alta conjunta en memoria. `anyadirSurtidor` valida el número visible por estación; `retirarSurtidor` impide dejarla sin equipos. |
 | `dominio.personal` | `Empleado`, `Funcion` (abstracta), `Cajero`, `Expendedor`, `ResponsableTienda`, `JefeEstacion`, `AsignacionFuncion` | `Funcion` es abstracta: cada subtipo guarda sus condiciones específicas y añadir otra función no obliga a tocar `Empleado`. `AsignacionFuncion` separa *persona* de *periodo con condiciones*, por lo que baja y reincorporación son filas nuevas. `Empleado.setSupervisor` rechaza auto-supervisión y ciclos. |
 | `dominio.cliente` | `Cliente`, `TarjetaFidelizacion`, `Campana`, `Inscripcion` | `Inscripcion` es una clase porque la asociación tiene fecha propia. La tarjeta puede existir sin titular y se asigna comprobando ambos sentidos del 1:1. |
-| `dominio.producto` | `Producto` (abstracta), `ProductoEnvasado`, `ProductoGranel`, `Proveedor`, `SuministroProveedor`, `HistorialPrecio` | La modalidad es **estable** y se modela con jerarquía + `ModalidadProducto` (enum con comportamiento). `LineaVenta` y `Devolucion` llaman a `producto.validarCantidad(...)` y no repiten reglas. `HistorialPrecio` solo se leerá por JDBC; Java no lo inserta. |
+| `dominio.producto` | `Producto` (abstracta), `ProductoEnvasado`, `ProductoGranel`, `Proveedor`, `SuministroProveedor`, `HistorialPrecio` | La modalidad es **estable** y se modela con jerarquía + `ModalidadProducto` (enum con comportamiento). `LineaVenta` y `Devolucion` llaman a `PRODUCTO.validarCantidad(...)` y no repiten reglas. `HistorialPrecio` solo se leerá por JDBC; Java no lo inserta. |
 | `dominio.venta` | `Venta`, `LineaVenta`, `Pago`, `Devolucion` | `Venta` controla carrito vacío y que la suma de cobros iguale el total antes de pasar a `PAGADA`. `LineaVenta` congela `precioUnitario` e `importe`. |
 | `dominio.incidencia` | `Incidencia` | Guarda solo el responsable actual. |
 
@@ -176,7 +176,7 @@ desde el IDE o con `javac -d out ...`.
 ## 3. Registro automático de precios
 
 `02_triggers.sql` crea `trg_producto_precio_cambiado`, un `AFTER UPDATE` sobre
-`producto` que inserta en `historial_precio` solo cuando `NEW.precio_venta <>
+`PRODUCTO` que inserta en `HISTORIAL_PRECIO` solo cuando `NEW.precio_venta <>
 OLD.precio_venta`. Funciona también si el precio se cambia desde un cliente SQL.
 No dispara con `INSERT` (alta inicial) ni con `UPDATE` de descripción u otros
 campos; guardar el mismo precio tampoco genera fila. Java no inserta en el
@@ -192,21 +192,21 @@ entrada histórica, tal como se comprueba en la sección B de
 |---|---|
 | PK única autoincremental en **todas** las tablas, incluidas asociaciones/históricos | `01_esquema.sql` |
 | Códigos/referencias de negocio únicos (estación, ficha, equipo, empleado, cliente, tarjeta, campaña, producto, proveedor, ticket, incidencia) | `UNIQUE` en BD |
-| Estación con exactamente una ficha; ficha no compartida | FK `NOT NULL UNIQUE` en `estacion` + transacción de alta conjunta en la fase JDBC para la ficha huérfana |
+| Estación con exactamente una ficha; ficha no compartida | FK `NOT NULL UNIQUE` en `ESTACION` + transacción de alta conjunta en la fase JDBC para la ficha huérfana |
 | Estación con al menos un surtidor | **Pendiente** en BD; validado en `Estacion` y se planifica trigger/control transaccional |
 | Número de surtidor único por estación, repetible entre estaciones | `UNIQUE(estacion_id, numero_visible)` |
-| Empleado adscrito a una estación; estación conservada en ventas antiguas | FK `NOT NULL` en `empleado` y `estacion_id` copiado en `venta` |
+| Empleado adscrito a una estación; estación conservada en ventas antiguas | FK `NOT NULL` en `EMPLEADO` y `estacion_id` copiado en `VENTA` |
 | Auto-supervisión prohibida | **Pendiente en BD** (se quitó el `CHECK`); la valida `Empleado.setSupervisor` en Java, incluidos ciclos indirectos |
 | Funciones simultáneas distintas permitidas; duplicar función abierta no | `UNIQUE(empleado_id, funcion_id, abierta)`; solapes con periodos cerrados **pendientes** |
 | Historial de funciones inalterable | Solo se rellena `fecha_fin`; no se borran filas |
 | Cliente con Contacto mínimo | `CHECK` en BD y validación en Java |
 | Una tarjeta por cliente y un titular por tarjeta; tarjetas sin asignar | `UNIQUE(numero)`, `UNIQUE(cliente_id)`, `CHECK` fecha↔cliente y FK `RESTRICT` (borrar cliente exige desasignar antes) |
 | Campaña con fechas válidas; inscripción única | `CHECK` y `UNIQUE(campana_id, cliente_id)` |
-| Precio siempre > 0 y coherencia de modalidad | `CHECK` en `producto` + `Dinero` en Java |
+| Precio siempre > 0 y coherencia de modalidad | `CHECK` en `PRODUCTO` + `Dinero` en Java |
 | Cantidad entera en envasados y precisión en granel | Java (`ModalidadProducto`); en BD solo `cantidad>0`, control declarativo completo pendiente |
 | Sin duplicar acuerdo vigente; acuerdos antiguos conservados | `UNIQUE(proveedor_id, producto_id, vigente_flag)` |
 | Proveedor/producto aislados **no** admitidos | **Pendiente**: alta conjunta y baja del último acuerdo en la fase JDBC |
-| Venta con al menos una línea; línea con precio cobrado congelado | `Venta.confirmarPago()` + `linea_venta.precio_unitario`; carrito vacío pendiente de control en BD |
+| Venta con al menos una línea; línea con precio cobrado congelado | `Venta.confirmarPago()` + `LINEA_VENTA.precio_unitario`; carrito vacío pendiente de control en BD |
 | Cobro exacto antes de `PAGADA`; cobros parciales permitidos | `Venta.confirmarPago()`; se trasladará a JDBC |
 | Devolución ≤ cantidad e importe originales, con modalidad y precio de venta | Java (`LineaVenta`) con validación acumulada; **pendiente** en MySQL (trigger con `SELECT ... FOR UPDATE`) |
 | Cambios de precio automáticos, solo si hay cambio real, reversibles | Trigger InnoDB (§3) |

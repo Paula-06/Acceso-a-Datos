@@ -60,7 +60,7 @@ idPago;cliente;fecha;litros;importe;combustible
 - El trigger trg_producto_precio_cambiado registra en MySQL solo cambios reales
   de precio; con InnoDB se deshace con la transacción. Java no inserta en el
   histórico. Quedan documentadas las reglas pendientes para la fase JDBC.
-- Ajuste de esquema indicado: tarjeta_fidelizacion.cliente_id usa ahora
+- Ajuste de esquema indicado: TARJETA_FIDELIZACION.cliente_id usa ahora
   ON DELETE RESTRICT ON UPDATE RESTRICT (antes SET NULL/CASCADE), por lo que
   borrar un cliente exige desasignar antes su tarjeta (cliente_id y
   fecha_asignacion a NULL en la misma transacción). Se ha eliminado el CHECK

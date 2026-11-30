@@ -1,7 +1,7 @@
 package gasolinera.negocio;
 
-import gasolinera.modelo.RegistroGasolinera;
-import gasolinera.persistencia.RepositorioGasolinera;
+import gasolinera.modelo.Registrogasolinera;
+import gasolinera.persistencia.Repositoriogasolinera;
 
 import java.math.BigDecimal;
 import java.text.ParseException;
@@ -12,14 +12,14 @@ import java.util.Scanner;
 
 /**
  * Gestor único de la gasolinera: reúne la lógica de clientes y de pagos.
- * Solo depende de {@link RepositorioGasolinera}, nunca del formato de almacenamiento.
+ * Solo depende de {@link Repositoriogasolinera}, nunca del formato de almacenamiento.
  */
-public class GestorGasolinera {
+public class Gestorgasolinera {
 
-    private final RepositorioGasolinera repositorio;
+    private final Repositoriogasolinera repositorio;
     private final Scanner sc = new Scanner(System.in);
 
-    public GestorGasolinera(RepositorioGasolinera repositorio) {
+    public Gestorgasolinera(Repositoriogasolinera repositorio) {
         this.repositorio = repositorio;
     }
 
@@ -59,27 +59,27 @@ public class GestorGasolinera {
         }
         int id = repositorio.obtenerSiguienteIdCliente();
 
-        RegistroGasolinera cliente = RegistroGasolinera.nuevoCliente(id, nombre, telefono, matricula);
+        Registrogasolinera cliente = Registrogasolinera.nuevoCliente(id, nombre, telefono, matricula);
         repositorio.guardarCliente(cliente);
         System.out.println("Cliente registrado con ID " + id);
     }
 
     // Listar clientes
     public void listarClientes() {
-        List<RegistroGasolinera> clientes = repositorio.getClientesOrdenados();
+        List<Registrogasolinera> clientes = repositorio.getClientesOrdenados();
         if (clientes.isEmpty()) {
             System.out.println("No hay clientes registrados.");
             return;
         }
         System.out.println("\n----- LISTADO DE CLIENTES -----");
-        for (RegistroGasolinera cliente : clientes) {
+        for (Registrogasolinera cliente : clientes) {
             System.out.println(cliente);
         }
     }
 
     // Buscar cliente
     public void buscarCliente() {
-        List<RegistroGasolinera> clientes = repositorio.getClientesOrdenados();
+        List<Registrogasolinera> clientes = repositorio.getClientesOrdenados();
         if (clientes.isEmpty()) {
             System.out.println("No hay clientes registrados.");
             return;
@@ -88,7 +88,7 @@ public class GestorGasolinera {
         String texto = sc.nextLine().trim().toLowerCase();
 
         boolean encontrado = false;
-        for (RegistroGasolinera cliente : clientes) {
+        for (Registrogasolinera cliente : clientes) {
             String datos = (cliente.getNombre() + " " +
                     cliente.getTelefono() + " " +
                     cliente.getMatricula()).toLowerCase();
@@ -104,18 +104,18 @@ public class GestorGasolinera {
 
     // Procesar un pago de repostaje (mismas validaciones y mensajes que GestorPagos)
     public void procesarPago() {
-        List<RegistroGasolinera> clientes = repositorio.cargarClientes();
+        List<Registrogasolinera> clientes = repositorio.cargarClientes();
         if (clientes == null || clientes.isEmpty()) {
             System.out.println("No se han encontrado clientes.");
             return;
         }
         System.out.printf("%-5s %-15s %-12s %-12s%n", "ID", "NOMBRE", "TELÉFONO", "MATRÍCULA");
-        for (RegistroGasolinera c : clientes) {
+        for (Registrogasolinera c : clientes) {
             System.out.printf("%-5d %-15s %-12s %-12s%n", c.getId(), c.getNombre(), c.getTelefono(), c.getMatricula());
         }
 
         // Pedir ID del cliente y verificar que existe
-        RegistroGasolinera clienteSeleccionado = null;
+        Registrogasolinera clienteSeleccionado = null;
         do {
             System.out.println("ID del cliente: ");
             String IdCliente = sc.nextLine().trim();
@@ -179,14 +179,14 @@ public class GestorGasolinera {
         sc.nextLine();
 
         // Pedir combustible
-        RegistroGasolinera.Combustible combustible = null;
+        Registrogasolinera.Combustible combustible = null;
         do {
             System.out.println("Combustible: ");
             String opciones = sc.nextLine();
             if (opciones.equalsIgnoreCase("Gasolina")) {
-                combustible = RegistroGasolinera.Combustible.Gasolina;
+                combustible = Registrogasolinera.Combustible.Gasolina;
             } else if (opciones.equalsIgnoreCase("Diesel")) {
-                combustible = RegistroGasolinera.Combustible.Diesel;
+                combustible = Registrogasolinera.Combustible.Diesel;
             } else {
                 System.out.println("Debes ser Gasolina o Diesel");
             }
@@ -194,7 +194,7 @@ public class GestorGasolinera {
 
         // Crear el pago y guardarlo antes de mostrar el éxito
         int idPago = repositorio.obtenerSiguienteIdPago();
-        RegistroGasolinera pago = RegistroGasolinera.nuevoPago(
+        Registrogasolinera pago = Registrogasolinera.nuevoPago(
                 idPago, clienteSeleccionado.getNombre(), fecha, importe, litros, combustible);
         repositorio.guardarPago(pago);
         System.out.printf(
@@ -209,13 +209,13 @@ public class GestorGasolinera {
 
     // Consultar pagos
     public void consultarPago() {
-        List<RegistroGasolinera> pagos = repositorio.cargarPagos();
+        List<Registrogasolinera> pagos = repositorio.cargarPagos();
         if (pagos.isEmpty()) {
             System.out.println("No hay pagos registrados.");
             return;
         }
         System.out.println("\n----- LISTADO DE PAGOS -----");
-        for (RegistroGasolinera p : pagos) {
+        for (Registrogasolinera p : pagos) {
             System.out.println(p);
         }
     }

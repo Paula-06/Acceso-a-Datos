@@ -11,7 +11,8 @@ mías y no se revisan con ellas.
 - Mi convención: **primera letra en mayúscula y las demás en minúscula**,
   siempre. Ejemplos: `Preciocombustible`, `Clientes`, `Calculartotal()`.
 - Base de datos: tablas y columnas en español.
-  - Tablas: primera mayúscula y resto en minúscula (p. ej. `Cliente`).
+  - Tablas **MySQL**: en MAYÚSCULAS con `_` (p. ej. `CLIENTE`,
+    `FICHA_FACTURACION`). Regla definitiva.
   - Columnas: `snake_case` (minúsculas separadas con `_`), p. ej.
     `precio_combustible`.
 

@@ -1,6 +1,6 @@
 package gasolinera.persistencia;
 
-import gasolinera.modelo.RegistroGasolinera;
+import gasolinera.modelo.Registrogasolinera;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
@@ -23,7 +23,7 @@ import java.util.List;
  * La lectura se usa solo en la migración: si aparece un dato inválido se informa
  * y se lanza una excepción para que la migración se cancele antes de escribir nada.
  */
-public class RepositorioCsv implements RepositorioGasolinera {
+public class Repositoriocsv implements Repositoriogasolinera {
 
     static final String FICHERO_CLIENTES = "clientes.csv";
     static final String FICHERO_PAGOS = "pagos.csv";
@@ -32,8 +32,8 @@ public class RepositorioCsv implements RepositorioGasolinera {
     private final Path rutaPagos = Path.of(FICHERO_PAGOS);
 
     @Override
-    public List<RegistroGasolinera> cargarClientes() {
-        List<RegistroGasolinera> clientes = new ArrayList<>();
+    public List<Registrogasolinera> cargarClientes() {
+        List<Registrogasolinera> clientes = new ArrayList<>();
         if (!Files.exists(rutaClientes)) {
             return clientes; // no existe: lista vacía
         }
@@ -55,7 +55,7 @@ public class RepositorioCsv implements RepositorioGasolinera {
                     String nombre = datos[1];
                     String telefono = datos[2];
                     String matricula = datos[3];
-                    clientes.add(RegistroGasolinera.nuevoCliente(id, nombre, telefono, matricula));
+                    clientes.add(Registrogasolinera.nuevoCliente(id, nombre, telefono, matricula));
                 } catch (NumberFormatException e) {
                     throw new IllegalArgumentException(
                             "Error: dato inválido en " + FICHERO_CLIENTES + ", línea " + numeroLinea, e);
@@ -69,8 +69,8 @@ public class RepositorioCsv implements RepositorioGasolinera {
     }
 
     @Override
-    public List<RegistroGasolinera> cargarPagos() {
-        List<RegistroGasolinera> pagos = new ArrayList<>();
+    public List<Registrogasolinera> cargarPagos() {
+        List<Registrogasolinera> pagos = new ArrayList<>();
         if (!Files.exists(rutaPagos)) {
             return pagos;
         }
@@ -94,9 +94,9 @@ public class RepositorioCsv implements RepositorioGasolinera {
                     Date fecha = formato.parse(datos[2]);
                     double importe = Double.parseDouble(datos[3]);
                     double litros = Double.parseDouble(datos[4]);
-                    RegistroGasolinera.Combustible combustible =
-                            RegistroGasolinera.Combustible.valueOf(datos[5]);
-                    pagos.add(RegistroGasolinera.nuevoPago(id, cliente, fecha, importe, litros, combustible));
+                    Registrogasolinera.Combustible combustible =
+                            Registrogasolinera.Combustible.valueOf(datos[5]);
+                    pagos.add(Registrogasolinera.nuevoPago(id, cliente, fecha, importe, litros, combustible));
                 } catch (ParseException | IllegalArgumentException e) {
                     throw new IllegalArgumentException(
                             "Error: dato inválido en " + FICHERO_PAGOS + ", línea " + numeroLinea, e);
@@ -110,7 +110,7 @@ public class RepositorioCsv implements RepositorioGasolinera {
 
     /** Escritura de clientes conservada de la versión anterior. */
     @Override
-    public void guardarCliente(RegistroGasolinera cliente) {
+    public void guardarCliente(Registrogasolinera cliente) {
         try (BufferedWriter escritor = Files.newBufferedWriter(rutaClientes, StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
             escritor.write(cliente.toCsv());
@@ -122,7 +122,7 @@ public class RepositorioCsv implements RepositorioGasolinera {
 
     /** Escritura de pagos conservada de la versión anterior. */
     @Override
-    public void guardarPago(RegistroGasolinera pago) {
+    public void guardarPago(Registrogasolinera pago) {
         try (BufferedWriter escritor = Files.newBufferedWriter(rutaPagos, StandardCharsets.UTF_8,
                 StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
             escritor.write(pago.toCsv());
@@ -135,7 +135,7 @@ public class RepositorioCsv implements RepositorioGasolinera {
     @Override
     public int obtenerSiguienteIdCliente() {
         int maximo = 0;
-        for (RegistroGasolinera c : cargarClientes()) {
+        for (Registrogasolinera c : cargarClientes()) {
             if (c.getId() > maximo) {
                 maximo = c.getId();
             }
@@ -145,7 +145,7 @@ public class RepositorioCsv implements RepositorioGasolinera {
 
     @Override
     public boolean existeMatricula(String matricula) {
-        for (RegistroGasolinera c : cargarClientes()) {
+        for (Registrogasolinera c : cargarClientes()) {
             if (c.getMatricula().equalsIgnoreCase(matricula)) {
                 return true;
             }
@@ -154,8 +154,8 @@ public class RepositorioCsv implements RepositorioGasolinera {
     }
 
     @Override
-    public RegistroGasolinera buscarClientePorId(int id) {
-        for (RegistroGasolinera cliente : cargarClientes()) {
+    public Registrogasolinera buscarClientePorId(int id) {
+        for (Registrogasolinera cliente : cargarClientes()) {
             if (cliente.getId() == id) {
                 return cliente;
             }
@@ -164,11 +164,11 @@ public class RepositorioCsv implements RepositorioGasolinera {
     }
 
     @Override
-    public List<RegistroGasolinera> getClientesOrdenados() {
+    public List<Registrogasolinera> getClientesOrdenados() {
         // Ordena por nombre (ignorando mayúsculas), desempata por id.
         return cargarClientes().stream()
-                .sorted(Comparator.comparing(RegistroGasolinera::getNombre, String.CASE_INSENSITIVE_ORDER)
-                        .thenComparing(RegistroGasolinera::getId))
+                .sorted(Comparator.comparing(Registrogasolinera::getNombre, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(Registrogasolinera::getId))
                 .toList();
     }
 
@@ -176,7 +176,7 @@ public class RepositorioCsv implements RepositorioGasolinera {
     @Override
     public int obtenerSiguienteIdPago() {
         int max = 0;
-        for (RegistroGasolinera p : cargarPagos()) {
+        for (Registrogasolinera p : cargarPagos()) {
             if (p.getId() > max) {
                 max = p.getId();
             }
@@ -195,13 +195,13 @@ public class RepositorioCsv implements RepositorioGasolinera {
     }
 
     @Override
-    public void guardarConjunto(List<RegistroGasolinera> clientes,
-                                List<RegistroGasolinera> pagos) throws IOException {
+    public void guardarConjunto(List<Registrogasolinera> clientes,
+                                List<Registrogasolinera> pagos) throws IOException {
         // Los CSV no son destino de la migración; se delega en la escritura de siempre.
-        for (RegistroGasolinera cliente : clientes) {
+        for (Registrogasolinera cliente : clientes) {
             guardarCliente(cliente);
         }
-        for (RegistroGasolinera pago : pagos) {
+        for (Registrogasolinera pago : pagos) {
             guardarPago(pago);
         }
     }

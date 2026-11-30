@@ -1,6 +1,6 @@
 package gasolinera.persistencia;
 
-import gasolinera.modelo.RegistroGasolinera;
+import gasolinera.modelo.Registrogasolinera;
 
 import java.io.IOException;
 import java.util.List;
@@ -9,25 +9,25 @@ import java.util.List;
  * Interfaz única de lectura/escritura para clientes y pagos.
  * La lógica (gestor y menú) solo conoce esta interfaz, nunca CSV ni JSON.
  */
-public interface RepositorioGasolinera {
+public interface Repositoriogasolinera {
 
     // ---- Clientes ----
-    List<RegistroGasolinera> cargarClientes();
+    List<Registrogasolinera> cargarClientes();
 
-    void guardarCliente(RegistroGasolinera cliente);
+    void guardarCliente(Registrogasolinera cliente);
 
     int obtenerSiguienteIdCliente();
 
     boolean existeMatricula(String matricula);
 
-    RegistroGasolinera buscarClientePorId(int id);
+    Registrogasolinera buscarClientePorId(int id);
 
-    List<RegistroGasolinera> getClientesOrdenados();
+    List<Registrogasolinera> getClientesOrdenados();
 
     // ---- Pagos ----
-    List<RegistroGasolinera> cargarPagos();
+    List<Registrogasolinera> cargarPagos();
 
-    void guardarPago(RegistroGasolinera pago);
+    void guardarPago(Registrogasolinera pago);
 
     int obtenerSiguienteIdPago();
 
@@ -43,6 +43,6 @@ public interface RepositorioGasolinera {
      * hacerlo de forma segura; el JSON usa ficheros temporales para no dejar
      * resultados parciales ni sobrescribir datos ante un error.
      */
-    void guardarConjunto(List<RegistroGasolinera> clientes,
-                         List<RegistroGasolinera> pagos) throws IOException;
+    void guardarConjunto(List<Registrogasolinera> clientes,
+                         List<Registrogasolinera> pagos) throws IOException;
 }
