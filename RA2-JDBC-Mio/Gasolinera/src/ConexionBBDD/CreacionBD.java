@@ -23,7 +23,7 @@ public class CreacionBD {
                 String pagos = """
             CREATE TABLE IF NOT EXISTS Pago (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
-                id_cliente INTEGER NOT NULL REFERENCES Cliente(id),
+                id_cliente INTEGER NOT NULL REFERENCES clientes(id),
                 fecha TEXT NOT NULL,
                 importe REAL NOT NULL,
                 litros REAL NOT NULL,
